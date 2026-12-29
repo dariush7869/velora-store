@@ -54,7 +54,7 @@ function renderCatalog(){
  $$(".filters button").forEach(b=>{const active=b.dataset.category===category;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
  $("#product-grid").innerHTML=items.length?items.map(p=>{
  const favorite=saved.includes(p.id),compare=compared.includes(p.id);
- return '<article class="product-card"><div class="product-image-wrap"><button type="button" class="product-image-btn" data-detail="'+p.id+'" aria-label="View '+safe(p.name)+'"><img src="'+p.image+'" alt="'+safe(p.alt)+'" width="960" height="1200" loading="lazy"></button><button type="button" class="save-piece" data-save="'+p.id+'" aria-pressed="'+favorite+'" aria-label="'+(favorite?"Remove from saved pieces: ":"Save ")+safe(p.name)+'">'+(favorite?"♥":"♡")+'</button><button type="button" class="quick-add" data-detail="'+p.id+'">Discover piece <span aria-hidden="true">↗</span></button></div><div class="product-meta"><h3><button type="button" class="product-title" data-detail="'+p.id+'">'+safe(p.name)+'</button></h3><span class="price">'+money(p.price)+'</span></div><p class="product-material">'+safe(p.material)+'</p><div class="swatches" aria-label="Available finish options: '+safe(p.variants.map(v=>v.name).join(", "))+'">'+p.variants.map(v=>'<span class="swatch" style="background:'+v.color+'" title="'+safe(v.name)+'" aria-hidden="true"></span>').join("")+'</div><button type="button" class="compare-toggle" data-compare="'+p.id+'" aria-pressed="'+compare+'"><i aria-hidden="true">'+(compare?"✓":"")+'</i> Compare piece</button></article>';
+ return '<article class="product-card"><div class="product-image-wrap"><button type="button" class="product-image-btn" data-detail="'+p.id+'" aria-label="View '+safe(p.name)+'"><img src="'+p.image+'" alt="'+safe(p.alt)+'" width="960" height="1200" loading="lazy" decoding="async"></button><button type="button" class="save-piece" data-save="'+p.id+'" aria-pressed="'+favorite+'" aria-label="'+(favorite?"Remove from saved pieces: ":"Save ")+safe(p.name)+'">'+(favorite?"♥":"♡")+'</button><button type="button" class="quick-add" data-detail="'+p.id+'">Discover piece <span aria-hidden="true">↗</span></button></div><div class="product-meta"><h3><button type="button" class="product-title" data-detail="'+p.id+'">'+safe(p.name)+'</button></h3><span class="price">'+money(p.price)+'</span></div><p class="product-material">'+safe(p.material)+'</p><div class="swatches" aria-label="Available finish options: '+safe(p.variants.map(v=>v.name).join(", "))+'">'+p.variants.map(v=>'<span class="swatch" style="background:'+v.color+'" title="'+safe(v.name)+'" aria-hidden="true"></span>').join("")+'</div><button type="button" class="compare-toggle" data-compare="'+p.id+'" aria-label="Compare piece: '+safe(p.name)+'" aria-pressed="'+compare+'"><i aria-hidden="true">'+(compare?"✓":"")+'</i> Compare piece</button></article>';
  }).join(""):'<div class="results-empty"><p>No pieces match your selection.</p><button id="reset-filters" type="button">View all pieces</button></div>';
 }
 function updateCompareControl(){
@@ -62,20 +62,24 @@ function updateCompareControl(){
  $("#compare-open").disabled=compared.length<2;
  $("#compare-open").title=compared.length<2?"Select two or three pieces to compare":"Compare selected pieces";
 }
+function paintCompareControls(){
+ $(".compare-toggle").forEach(b=>{const active=compared.includes(b.dataset.compare);b.setAttribute("aria-pressed",String(active));b.querySelector("i").textContent=active?"✓":"";});
+ updateCompareControl();
+}
 function toggleCompare(id){
  if(compared.includes(id))compared=compared.filter(x=>x!==id);
  else if(compared.length<3)compared.push(id);
  else {notify("Compare up to three pieces at a time.");return;}
- renderCatalog();updateCompareControl();
+ paintCompareControls();
  const b=$('[data-compare="'+id+'"]');if(b)b.focus({preventScroll:true});
 }
 function renderComparison(){
  const items=compared.map(product).filter(Boolean);
- $("#compare-content").innerHTML=items.length?'<div class="compare-grid" style="--compare-count:'+items.length+'">'+items.map(p=>'<article class="compare-card"><img src="'+p.image+'" alt="'+safe(p.alt)+'"><h3>'+safe(p.name)+'</h3><span class="price">'+money(p.price)+'</span><dl><dt>Category</dt><dd>'+safe(p.category)+'</dd><dt>Materials</dt><dd>'+safe(p.material)+'</dd><dt>Dimensions</dt><dd>'+safe(p.dimensions)+'</dd><dt>Finishes</dt><dd>'+safe(p.variants.map(x=>x.name).join(" · "))+'</dd></dl><button class="button button-outline" data-compare-detail="'+p.id+'" type="button">View piece <span aria-hidden="true">↗</span></button><button type="button" class="text-button" data-compare-remove="'+p.id+'">Remove</button></article>').join("")+'</div>':'<p class="studio-note">Choose pieces in the collection to compare them.</p>';
+ $("#compare-content").innerHTML=items.length?'<div class="compare-grid" style="--compare-count:'+items.length+'">'+items.map(p=>'<article class="compare-card"><img src="'+p.image+'" alt="'+safe(p.alt)+'" width="960" height="1200" loading="lazy" decoding="async"><h3>'+safe(p.name)+'</h3><span class="price">'+money(p.price)+'</span><dl><dt>Category</dt><dd>'+safe(p.category)+'</dd><dt>Materials</dt><dd>'+safe(p.material)+'</dd><dt>Dimensions</dt><dd>'+safe(p.dimensions)+'</dd><dt>Finishes</dt><dd>'+safe(p.variants.map(x=>x.name).join(" · "))+'</dd></dl><button class="button button-outline" data-compare-detail="'+p.id+'" type="button">View piece <span aria-hidden="true">↗</span></button><button type="button" class="text-button" data-compare-remove="'+p.id+'" aria-label="Remove '+safe(p.name)+' from comparison">Remove</button></article>').join("")+'</div>':'<p class="studio-note">Choose pieces in the collection to compare them.</p>';
 }
 function galleryMarkup(p){
  const frames=galleryFrames(p,variant);
- return '<div class="detail-visual"><div class="detail-photo"><img id="gallery-image" src="'+frames[view].src+'" alt="'+safe(frames[view].alt)+'" width="960" height="1200"><span id="gallery-caption">'+safe(frames[view].label+' · '+p.variants[view===0?variant:0].name)+'</span><div class="gallery-controls"><button type="button" data-gallery-step="-1" aria-label="Previous product image">‹</button><button type="button" data-gallery-step="1" aria-label="Next product image">›</button></div></div><div class="gallery-thumbs" role="group" aria-label="Product image gallery">'+frames.map((f,i)=>'<button type="button" class="gallery-thumb" data-gallery="'+i+'" aria-pressed="'+(i===view)+'"><img src="'+f.src+'" alt="" loading="lazy"><span>'+safe(f.label)+'</span></button>').join("")+'</div></div>';
+ return '<div class="detail-visual"><div class="detail-photo"><img id="gallery-image" src="'+frames[view].src+'" alt="'+safe(frames[view].alt)+'" width="960" height="1200"><span id="gallery-caption">'+safe(frames[view].label+' · '+p.variants[view===0?variant:0].name)+'</span><div class="gallery-controls"><button type="button" data-gallery-step="-1" aria-label="Previous product image">‹</button><button type="button" data-gallery-step="1" aria-label="Next product image">›</button></div></div><div class="gallery-thumbs" role="group" aria-label="Product image gallery">'+frames.map((f,i)=>'<button type="button" class="gallery-thumb" data-gallery="'+i+'" aria-pressed="'+(i===view)+'"><img src="'+f.src+'" alt="" loading="lazy" decoding="async"><span>'+safe(f.label)+'</span></button>').join("")+'</div></div>';
 }
 function updateGallery(){
  if(!openProduct)return;const f=galleryFrames(openProduct,variant);
@@ -122,7 +126,18 @@ document.addEventListener("click",event=>{
  else if(b.dataset.galleryStep){view=(view+Number(b.dataset.galleryStep)+3)%3;updateGallery();}
  else if(b.dataset.compare)toggleCompare(b.dataset.compare);
  else if(b.id==="compare-open"){if(compared.length>=2){renderComparison();modalOpen(compareDialog,b);}}
- else if(b.dataset.compareRemove){compared=compared.filter(x=>x!==b.dataset.compareRemove);renderCatalog();updateCompareControl();renderComparison();}
+ else if(b.dataset.compareRemove){
+  const removed=b.dataset.compareRemove,index=compared.indexOf(removed);
+  compared=compared.filter(x=>x!==removed);paintCompareControls();
+  if(compared.length<2){
+   modalClose(compareDialog,false);
+   ($('[data-compare="'+(compared[0]||removed)+'"]')||$("#catalog-search")).focus({preventScroll:true});
+   notify("Choose at least two pieces to compare.");
+  }else{
+   renderComparison();
+   $('[data-compare-remove="'+compared[Math.min(index,compared.length-1)]+'"]')?.focus({preventScroll:true});
+  }
+ }
  else if(b.dataset.compareDetail){modalClose(compareDialog,false);showProduct(b.dataset.compareDetail,$("#compare-open"));}
  else if(b.id==="detail-room"&&openProduct){const id=openProduct.id,v=variant;modalClose(productDialog,false);addRoomPiece(id,v);$("#studio").scrollIntoView();$("#room-plan").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}
  else if(b.id==="detail-share"&&openProduct){const url=new URL(location.href);url.searchParams.set("piece",openProduct.id);url.hash="collection";if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>notify("Product link copied.")).catch(()=>showShareLink(url.href));else showShareLink(url.href);}
@@ -131,7 +146,7 @@ document.addEventListener("click",event=>{
  else if(b.id==="add-to-bag")addToCart();
  else if(b.dataset.cartAdjust){const i=Number(b.dataset.cartIndex);if(cart[i]){cart[i].qty=Math.min(20,Math.max(1,cart[i].qty+Number(b.dataset.cartAdjust)));persist();renderBag();const target=$('[data-cart-index="'+i+'"][data-cart-adjust="'+b.dataset.cartAdjust+'"]');if(target&&!target.disabled)target.focus({preventScroll:true});else $("#cart-close").focus({preventScroll:true});}}
  else if(b.dataset.remove!==undefined){cart.splice(Number(b.dataset.remove),1);persist();renderBag();$("#cart-close").focus({preventScroll:true});}
- else if(b.id==="reset-filters")resetFilters();
+ else if(b.id==="reset-filters"){resetFilters();$("#catalog-search").focus({preventScroll:true});}
  else if(b.id==="continue-browsing"){modalClose(cartDialog,false);$("#collection").scrollIntoView();$("#catalog-search").focus({preventScroll:true});}
  else if(b.id==="checkout-open"){modalClose(cartDialog,false);$("#checkout-total").textContent=totalQty()+" "+(totalQty()===1?"piece":"pieces")+" · "+money(totalPrice());modalOpen(checkout,$("#cart-open"));}
  else if(b.id==="checkout-confirm"){cart=[];persist();renderBag();modalClose(checkout);notify("Demo order completed. No payment was collected.");}
@@ -267,7 +282,7 @@ function addRoomToBag(){
  for(const [key,n] of additions){const [id,v]=key.split(":");const variant=Number(v),matched=cart.find(x=>x.id===id&&x.variant===variant);if(matched)matched.qty+=n;else cart.push({id,variant,qty:n});}
  persist();renderBag();modalOpen(cartDialog,$("#room-add-bag"));notify("Room selection added to your bag.");
 }
-$("#room-catalog").innerHTML=catalog.map(p=>'<button type="button" class="room-product" data-room-add="'+p.id+'" aria-label="Add '+safe(p.name)+' to room"><img src="'+p.image+'" alt="" loading="lazy"><span>'+safe(p.name.split(" ")[0])+'<small>'+money(p.price)+'</small></span><i aria-hidden="true">+</i></button>').join("");
+$("#room-catalog").innerHTML=catalog.map(p=>'<button type="button" class="room-product" data-room-add="'+p.id+'" aria-label="Add '+safe(p.name)+' to room"><img src="'+p.image+'" alt="" loading="lazy" decoding="async"><span>'+safe(p.name.split(" ")[0])+'<small>'+money(p.price)+'</small></span><i aria-hidden="true">+</i></button>').join("");
 document.addEventListener("click",event=>{
  const b=event.target.closest("button");if(!b)return;
  if(b.dataset.preset)applyPreset(b.dataset.preset);
@@ -299,7 +314,7 @@ plan.addEventListener("pointerup",endDrag);plan.addEventListener("pointercancel"
 plan.addEventListener("keydown",e=>{
  const el=e.target.closest(".room-piece");if(!el)return;const item=room.find(x=>x.key===el.dataset.roomPiece);if(!item)return;
  const offsets={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]};
- if(offsets[e.key]){e.preventDefault();chooseRoom(item.key);item.x+=offsets[e.key][0]*(e.shiftKey?4:1);item.y+=offsets[e.key][1]*(e.shiftKey?4:1);updatePiecePosition(item,el);roomStatus(product(item.id).name+" moved.");}
+ if(offsets[e.key]){e.preventDefault();if(selectedRoom!==item.key)chooseRoom(item.key);item.x+=offsets[e.key][0]*(e.shiftKey?4:1);item.y+=offsets[e.key][1]*(e.shiftKey?4:1);updatePiecePosition(item,el);roomStatus(product(item.id).name+" moved.");}
  else if(e.key.toLowerCase()==="r"){e.preventDefault();selectedRoom=item.key;rotateRoom();}
  else if(e.key==="Delete"){e.preventDefault();selectedRoom=item.key;removeRoom();}
 });

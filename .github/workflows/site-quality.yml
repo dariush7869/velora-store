@@ -1,0 +1,83 @@
+name: Site quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Validate JavaScript syntax
+        run: node --check app.js
+      - name: Verify static links, IDs and gallery assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          root = Path.cwd()
+          errors = []
+          for name in ('index.html', 'styles.css', 'app.js', 'favicon.svg', 'README.md'):
+              if not (root / name).is_file():
+                  errors.append(f'Missing required file: {name}')
+
+          class SiteParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.refs = []
+              def handle_starttag(self, tag, attrs):
+                  data = dict(attrs)
+                  element_id = data.get('id')
+                  if element_id:
+                      if element_id in self.ids:
+                          errors.append(f'Duplicate HTML ID: {element_id}')
+                      self.ids.add(element_id)
+                  for attr in ('src', 'href'):
+                      if data.get(attr):
+                          self.refs.append(data[attr])
+
+          page = root / 'index.html'
+          if page.is_file():
+              parser = SiteParser()
+              parser.feed(page.read_text(encoding='utf-8'))
+              for reference in parser.refs:
+                  url = urlsplit(reference)
+                  if url.scheme or url.netloc:
+                      continue
+                  if url.path and not (root / unquote(url.path)).is_file():
+                      errors.append(f'Broken local reference: {reference}')
+                  if not url.path and url.fragment and unquote(url.fragment) not in parser.ids:
+                      errors.append(f'Broken section anchor: {reference}')
+
+          expected = ['hero.webp']
+          for item in ('chair', 'table', 'lamp', 'sofa'):
+              expected.append(f'{item}.webp')
+              expected.extend(f'{item}-gallery-{i}.webp' for i in range(4))
+          for name in expected:
+              file = root / name
+              if not file.is_file():
+                  errors.append(f'Missing image: {name}')
+                  continue
+              header = file.read_bytes()[:12]
+              if len(header) < 12 or header[:4] != b'RIFF' or header[8:12] != b'WEBP':
+                  errors.append(f'Invalid WebP signature: {name}')
+          image_bytes = sum(p.stat().st_size for p in root.glob('*.webp'))
+          if image_bytes > 3 * 1024 * 1024:
+              errors.append(f'Image budget exceeded: {image_bytes:,} bytes (3 MiB limit)')
+          if errors:
+              raise SystemExit(chr(10).join(errors))
+          print(f'Static checks passed: {len(expected)} image assets, {image_bytes:,} bytes.')
+          PY

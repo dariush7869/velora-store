@@ -63,7 +63,7 @@ function updateCompareControl(){
  $("#compare-open").title=compared.length<2?"Select two or three pieces to compare":"Compare selected pieces";
 }
 function paintCompareControls(){
- $(".compare-toggle").forEach(b=>{const active=compared.includes(b.dataset.compare);b.setAttribute("aria-pressed",String(active));b.querySelector("i").textContent=active?"✓":"";});
+ $$(".compare-toggle").forEach(b=>{const active=compared.includes(b.dataset.compare);b.setAttribute("aria-pressed",String(active));b.querySelector("i").textContent=active?"✓":"";});
  updateCompareControl();
 }
 function toggleCompare(id){

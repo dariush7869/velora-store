@@ -5,10 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="VELORA — a curated furniture and interiors concept. Thoughtful materials, quiet forms, everyday living.">
   <meta name="theme-color" content="#f5f2eb">
+  <link rel="canonical" href="https://dariush7869.github.io/velora-store/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VELORA — Furniture for a quieter kind of living">
+  <meta property="og:description" content="Explore the furniture collection and arrange your own room in this independent design concept.">
+  <meta property="og:image" content="https://dariush7869.github.io/velora-store/hero.webp">
+  <meta property="og:url" content="https://dariush7869.github.io/velora-store/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="hero.webp" as="image">
   <title>VELORA — Furniture for a quieter kind of living</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#collection">Skip to collection</a>
@@ -17,6 +25,7 @@
       <a class="wordmark" href="#" aria-label="VELORA home">VELORA<span>.</span></a>
       <nav class="navigation" aria-label="Main navigation">
         <a href="#collection">Collection</a>
+        <a href="#studio">Room Studio</a>
         <a href="#philosophy">Our philosophy</a>
       </nav>
       <div class="nav-actions">
@@ -31,7 +40,7 @@
         <p class="eyebrow"><span class="short-rule"></span>THE LIVING COLLECTION</p>
         <h1 id="hero-title">A quieter<br>kind of <em>living.</em></h1>
         <p class="hero-description">Considered furniture for the moments that make a home. Honest materials, gentle forms and space to breathe.</p>
-        <a class="button button-dark" href="#collection">Explore the collection <span aria-hidden="true">↗</span></a>
+        <div class="hero-actions"><a class="button button-dark" href="#collection">Explore the collection <span aria-hidden="true">↗</span></a><a href="#studio" class="hero-studio-link">Try Room Studio <span aria-hidden="true">↗</span></a></div>
       </div>
       <div class="hero-media">
         <img src="hero.webp" alt="Sunlit living room with soft linen seating, walnut furniture and limestone walls" fetchpriority="high" width="1536" height="1024">
@@ -55,9 +64,53 @@
           <label class="sr-only" for="sort">Sort collection</label><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select>
         </div>
       </div>
-      <div class="result-line"><span id="result-count" aria-live="polite"></span><button type="button" id="saved-filter" aria-pressed="false">♡ Saved pieces</button></div>
+      <div class="result-line"><span id="result-count" aria-live="polite"></span><div class="result-actions"><button type="button" id="compare-open" disabled>Compare (0)</button><button type="button" id="saved-filter" aria-pressed="false">♡ Saved pieces</button></div></div>
       <div class="product-grid" id="product-grid"></div>
-      <noscript><p>This interactive portfolio collection requires JavaScript to display its products.</p></noscript>
+      <noscript><p>Luma Lounge Chair — $890 · Cove Coffee Table — $760 · Halo Floor Lamp — $520 · Forma Sofa — $1,840. Enable JavaScript for the interactive catalog and room planner.</p></noscript>
+    </section>
+    <section id="studio" class="studio section-padding" aria-labelledby="studio-title">
+      <div class="collection-head studio-head">
+        <div><p class="eyebrow"><span class="short-rule"></span>ROOM STUDIO</p><h2 id="studio-title">Make room for <em>living.</em></h2></div>
+        <p>Start with a layout or make it your own. Place, move and rotate our pieces on an illustrative floor plan.</p>
+      </div>
+      <div class="studio-board">
+        <div class="studio-workspace">
+          <div class="studio-top">
+            <div class="studio-presets" role="group" aria-label="Room layout">
+              <button type="button" data-preset="living" aria-pressed="true">Living room</button>
+              <button type="button" data-preset="reading" aria-pressed="false">Reading nook</button>
+              <button type="button" data-preset="empty" aria-pressed="false">Empty room</button>
+            </div>
+            <button type="button" id="studio-reset" class="text-button">Reset layout</button>
+          </div>
+          <div class="plan-wrap">
+            <div class="plan-ruler">4.5 m</div>
+            <div class="room-plan" id="room-plan" data-floor="oak" aria-label="Interactive top-down room plan, 4.5 metres by 3.8 metres">
+              <div class="plan-window" aria-hidden="true"></div>
+              <div class="plan-rug" aria-hidden="true"></div>
+              <div class="plan-door" aria-hidden="true"></div>
+              <div id="room-pieces"></div>
+            </div>
+            <div class="plan-ruler-vertical">3.8 m</div>
+          </div>
+          <div class="studio-bottom">
+            <span>Drag to move · Arrow keys for fine adjustment</span>
+            <div class="floor-options" role="group" aria-label="Floor material"><span>Floor</span>
+              <button class="floor-swatch oak" type="button" data-floor="oak" aria-pressed="true" aria-label="Natural oak"></button>
+              <button class="floor-swatch stone" type="button" data-floor="stone" aria-pressed="false" aria-label="Limestone"></button>
+              <button class="floor-swatch walnut" type="button" data-floor="walnut" aria-pressed="false" aria-label="Smoked walnut"></button>
+            </div>
+          </div>
+        </div>
+        <aside class="studio-controls" aria-label="Room controls">
+          <div class="studio-controls-head"><div><p class="eyebrow">YOUR SPACE</p><h3>Objects in the room.</h3></div><span id="room-count" class="room-count">0</span></div>
+          <div id="room-selection" class="room-selection"></div>
+          <h4>Add an object</h4>
+          <div id="room-catalog" class="room-catalog"></div>
+          <div class="studio-summary"><div class="room-total"><span>Room subtotal</span><strong id="room-total">$0</strong></div><button id="room-add-bag" type="button" class="button button-dark">Add room to bag <span aria-hidden="true">↗</span></button><button id="room-save" type="button" class="text-button">Save my layout</button><p class="studio-note">Plan is illustrative; measurements and prices are for this concept only.</p></div>
+        </aside>
+      </div>
+      <div id="room-message" class="sr-only" role="status"></div>
     </section>
     <section class="philosophy" id="philosophy">
       <div class="philosophy-image">
@@ -73,7 +126,7 @@
     </section>
   </main>
   <footer class="footer">
-    <div class="footer-top"><a class="wordmark" href="#" aria-label="VELORA home">VELORA<span>.</span></a><p>Thoughtful furniture.<br>Considered living.</p><div class="footer-links"><a href="#collection">Collection</a><a href="#philosophy">Philosophy</a><button type="button" id="footer-bag">Shopping bag</button></div></div>
+    <div class="footer-top"><a class="wordmark" href="#" aria-label="VELORA home">VELORA<span>.</span></a><p>Thoughtful furniture.<br>Considered living.</p><div class="footer-links"><a href="#collection">Collection</a><a href="#studio">Room Studio</a><a href="#philosophy">Philosophy</a><button type="button" id="footer-bag">Shopping bag</button></div></div>
     <div class="footer-bottom"><span>VELORA is a fictional portfolio concept. No real purchases.</span><span>Design concept · Dariush Manouchehri</span></div>
   </footer>
   <dialog id="product-dialog" class="product-dialog" aria-labelledby="detail-name"><div id="product-detail"></div><button id="product-close" type="button" class="close" aria-label="Close product details">×</button></dialog>
@@ -84,6 +137,10 @@
   </dialog>
   <dialog id="checkout-dialog" class="checkout-dialog" aria-labelledby="checkout-title">
     <button class="close" id="checkout-close" type="button" aria-label="Close checkout">×</button><p class="eyebrow">PORTFOLIO DEMONSTRATION</p><h2 id="checkout-title">Your selection is ready.</h2><p>No payment is collected and nothing will be shipped. This preview demonstrates a complete shopping-bag interaction.</p><div class="checkout-total" id="checkout-total"></div><button class="button button-dark" id="checkout-confirm" type="button">Complete demo order <span aria-hidden="true">↗</span></button>
+  </dialog>
+  <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title">
+    <div class="compare-head"><div><p class="eyebrow">THE COLLECTION</p><h2 id="compare-title">Find your fit.</h2></div><button class="close static-close" type="button" id="compare-close" aria-label="Close comparison">×</button></div>
+    <div id="compare-content"></div>
   </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 </body>

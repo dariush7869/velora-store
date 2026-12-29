@@ -81,3 +81,53 @@ jobs:
               raise SystemExit(chr(10).join(errors))
           print(f'Static checks passed: {len(expected)} image assets, {image_bytes:,} bytes.')
           PY
+      - name: Comparison control regression checks (DOM stubs)
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const source = fs.readFileSync('app.js', 'utf8');
+          const start = source.indexOf('function updateCompareControl(){');
+          const end = source.indexOf('function renderComparison(){', start);
+          assert.ok(start >= 0 && end > start, 'Comparison functions found');
+          const ids = ['luma', 'cove', 'halo', 'forma'];
+          const buttons = ids.map(id => ({
+            dataset: { compare: id }, attributes: {}, icon: { textContent: '' },
+            setAttribute(name, value) { this.attributes[name] = value; },
+            querySelector() { return this.icon; },
+            focus() { this.focused = true; }
+          }));
+          const open = { disabled: true, textContent: '', title: '' };
+          const messages = [];
+          const context = vm.createContext({
+            compared: [],
+            $: selector => selector === '#compare-open' ? open : buttons.find(b => selector === '[data-compare="' + b.dataset.compare + '"]'),
+            $$: selector => { assert.equal(selector, '.compare-toggle'); return buttons; },
+            notify: message => messages.push(message)
+          });
+          // No renderCatalog stub: comparison changes must not recreate product cards.
+          vm.runInContext(source.slice(start, end), context);
+          const run = code => vm.runInContext(code, context);
+          run('paintCompareControls()');
+          assert.equal(open.textContent, 'Compare (0)');
+          assert.equal(open.disabled, true);
+          run('toggleCompare("luma")');
+          assert.equal(buttons[0].attributes['aria-pressed'], 'true');
+          assert.equal(buttons[0].icon.textContent, '✓');
+          assert.equal(buttons[0].focused, true);
+          assert.equal(open.disabled, true);
+          run('toggleCompare("cove")');
+          assert.equal(open.textContent, 'Compare (2)');
+          assert.equal(open.disabled, false);
+          run('toggleCompare("halo"); toggleCompare("forma")');
+          assert.equal(open.textContent, 'Compare (3)');
+          assert.equal(buttons[3].attributes['aria-pressed'], 'false');
+          assert.ok(messages.length > 0);
+          run('toggleCompare("luma")');
+          assert.equal(buttons[0].attributes['aria-pressed'], 'false');
+          assert.equal(open.textContent, 'Compare (2)');
+          run('toggleCompare("cove")');
+          assert.equal(open.disabled, true);
+          console.log('Comparison selection, limit, deselection, control state and focus checks passed.');
+          JS

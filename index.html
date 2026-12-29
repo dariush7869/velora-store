@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VELORA — a curated furniture and interiors concept. Thoughtful materials, quiet forms, everyday living.">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>VELORA — Furniture for a quieter kind of living</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#collection">Skip to collection</a>
+  <header class="header">
+    <div class="nav-inner">
+      <a class="wordmark" href="#" aria-label="VELORA home">VELORA<span>.</span></a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="#collection">Collection</a>
+        <a href="#philosophy">Our philosophy</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="nav-link" id="search-open" type="button" aria-label="Search collection"><span class="search-icon" aria-hidden="true"></span><span class="search-label">Search</span></button>
+        <button class="nav-link" id="cart-open" type="button"><span class="bag-icon" aria-hidden="true"></span><span>Bag <span id="bag-count">(0)</span></span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="short-rule"></span>THE LIVING COLLECTION</p>
+        <h1 id="hero-title">A quieter<br>kind of <em>living.</em></h1>
+        <p class="hero-description">Considered furniture for the moments that make a home. Honest materials, gentle forms and space to breathe.</p>
+        <a class="button button-dark" href="#collection">Explore the collection <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-media">
+        <img src="hero.webp" alt="Sunlit living room with soft linen seating, walnut furniture and limestone walls" fetchpriority="high" width="1536" height="1024">
+        <div class="hero-caption"><span>A study in warmth and simplicity.</span><span>VELORA / LIVING</span></div>
+      </div>
+    </section>
+    <section id="collection" class="collection section-padding" aria-labelledby="collection-title">
+      <div class="collection-head">
+        <div><p class="eyebrow">THE COLLECTION</p><h2 id="collection-title">Objects to live <em>with.</em></h2></div>
+        <p>Every piece belongs in everyday life. Discover the collection and find a form that feels like home.</p>
+      </div>
+      <div class="collection-toolbar">
+        <div class="filters" role="group" aria-label="Filter collection">
+          <button type="button" data-category="all" aria-pressed="true" class="active">All pieces</button>
+          <button type="button" data-category="Seating" aria-pressed="false">Seating</button>
+          <button type="button" data-category="Tables" aria-pressed="false">Tables</button>
+          <button type="button" data-category="Lighting" aria-pressed="false">Lighting</button>
+        </div>
+        <div class="collection-tools">
+          <label class="sr-only" for="catalog-search">Search furniture</label><input id="catalog-search" type="search" placeholder="Find a piece…" autocomplete="off">
+          <label class="sr-only" for="sort">Sort collection</label><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select>
+        </div>
+      </div>
+      <div class="result-line"><span id="result-count" aria-live="polite"></span><button type="button" id="saved-filter" aria-pressed="false">♡ Saved pieces</button></div>
+      <div class="product-grid" id="product-grid"></div>
+      <noscript><p>This interactive portfolio collection requires JavaScript to display its products.</p></noscript>
+    </section>
+    <section class="philosophy" id="philosophy">
+      <div class="philosophy-image">
+        <img src="hero.webp" alt="Natural daylight and the quiet texture of linen, wood and plaster" loading="lazy" width="1536" height="1024">
+      </div>
+      <div class="philosophy-copy">
+        <p class="eyebrow"><span class="short-rule"></span>OUR PHILOSOPHY</p>
+        <h2>Less, but<br><em>more meaningful.</em></h2>
+        <p>We imagine a home where every object has a reason to exist. Soft linen, grain-rich wood and warm metals are chosen for the way they feel, age and gather stories.</p>
+        <p>Our collection is an exercise in quiet design: pieces that invite you to slow down, sit a little longer, and make space for the things that matter.</p>
+        <a href="#collection" class="underlined">Discover the pieces <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="footer-top"><a class="wordmark" href="#" aria-label="VELORA home">VELORA<span>.</span></a><p>Thoughtful furniture.<br>Considered living.</p><div class="footer-links"><a href="#collection">Collection</a><a href="#philosophy">Philosophy</a><button type="button" id="footer-bag">Shopping bag</button></div></div>
+    <div class="footer-bottom"><span>VELORA is a fictional portfolio concept. No real purchases.</span><span>Design concept · Dariush Manouchehri</span></div>
+  </footer>
+  <dialog id="product-dialog" class="product-dialog" aria-labelledby="detail-name"><div id="product-detail"></div><button id="product-close" type="button" class="close" aria-label="Close product details">×</button></dialog>
+  <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-head"><div><p class="eyebrow">YOUR SELECTION</p><h2 id="cart-title">Shopping bag<span>.</span></h2></div><button type="button" id="cart-close" class="close static-close" aria-label="Close bag">×</button></div>
+    <div id="cart-items" class="cart-items"></div>
+    <div id="cart-summary" class="cart-summary"></div>
+  </dialog>
+  <dialog id="checkout-dialog" class="checkout-dialog" aria-labelledby="checkout-title">
+    <button class="close" id="checkout-close" type="button" aria-label="Close checkout">×</button><p class="eyebrow">PORTFOLIO DEMONSTRATION</p><h2 id="checkout-title">Your selection is ready.</h2><p>No payment is collected and nothing will be shipped. This preview demonstrates a complete shopping-bag interaction.</p><div class="checkout-total" id="checkout-total"></div><button class="button button-dark" id="checkout-confirm" type="button">Complete demo order <span aria-hidden="true">↗</span></button>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

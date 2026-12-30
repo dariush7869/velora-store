@@ -132,3 +132,30 @@ html{scroll-padding-top:0}
 .hero-studio-link:hover{color:var(--ink)}
 .share-link{width:100%;border:1px solid var(--line);font-size:11px;padding:8px;background:var(--paper)}
 @media(max-width:760px){.hero-actions{gap:13px}.hero-studio-link{font-size:10px}.compare-grid{overflow-x:auto;grid-template-columns:repeat(var(--compare-count,2),minmax(160px,1fr));padding-bottom:8px}.compare-card h3{font-size:21px}}
+
+
+/* Collection refinement and checkout review — existing palette and typography. */
+[hidden]{display:none!important}
+.collection-tools{flex-wrap:wrap;justify-content:flex-end}
+.collection-tools input{width:158px;max-width:180px;min-width:110px}
+.collection-tools select{max-width:135px}
+.result-line{height:auto;min-height:44px;gap:12px}
+.result-actions{flex-wrap:wrap;justify-content:flex-end}
+#clear-filters{font-size:11px;white-space:nowrap}
+.checkout-lines{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.checkout-lines li{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}
+.checkout-lines strong{display:block;font-weight:600;line-height:1.4}
+.checkout-lines span{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.checkout-lines b{white-space:nowrap;font-weight:500}
+#checkout-download{margin-bottom:10px}
+.dialog-notice{position:sticky;bottom:0;background:#33372b;color:#fff;padding:12px 20px;font-size:12px;line-height:1.5;z-index:3}
+.cart-dialog .dialog-notice{margin:0 24px 20px}
+@media(max-width:760px){
+ .collection-tools{justify-content:space-between;column-gap:5px}
+ .collection-tools input{flex:1 1 100%;width:100%;max-width:none;padding:11px 6px}
+ .collection-tools select{flex:1;max-width:none;min-width:0;padding:10px 6px}
+ .result-actions{gap:8px}
+ .cart-row .quantity{height:36px}
+ .cart-row .quantity button{width:32px}
+ .cart-dialog .dialog-notice{margin:0 16px 16px}
+}

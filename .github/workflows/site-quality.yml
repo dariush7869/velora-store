@@ -13,7 +13,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -131,3 +131,8 @@ jobs:
           assert.equal(open.disabled, true);
           console.log('Comparison selection, limit, deselection, control state and focus checks passed.');
           JS
+      - name: Run real-browser storefront regression checks
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          python3 browser_test.py
